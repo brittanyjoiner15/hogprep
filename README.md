@@ -27,18 +27,18 @@ Built as a learning project. The code is deliberately over-commented: read it li
 
 ## 🔬 What's instrumented
 
-| Mechanic | Concept it teaches | Where |
-|---|---|---|
-| PostHog loads via `/ingest` rewrite | Reverse proxies + ad blocker limits | `next.config.mjs` |
-| Manual `$pageview` capture from the router | Why SPA pageviews go missing (real bug hit during this build) | `app/PostHogPageView.tsx` |
-| Anonymous play, then `identify()` after Q5 | The identity/persons model | `components/IdentifyGate.tsx` |
-| Live panel showing distinct_id, session, flags | Making SDK state visible | `components/DebugPanel.tsx` |
-| Hint button gated by `hint-button-enabled` | Feature flags | `components/QuizScreen.tsx` |
-| Hint style A/B (`hint-style-test`) | Experiments + exposure | `components/QuizScreen.tsx` |
-| Server-side grading + `question_graded` event | posthog-node, unblockable capture, local evaluation billing math | `app/api/grade/route.ts`, `lib/posthog-server.ts` |
-| Replay on, email field masked | Session replay + privacy | `app/providers.tsx`, `IdentifyGate.tsx` |
-| AI wrong-answer explanations | LLM analytics ($ai_generation) | `app/api/explain/route.ts` |
-| Query pack for your own data | HogQL | `HOGQL_QUERIES.md` |
+| Mechanic                                       | Concept it teaches                                               | Where                                             |
+| ---------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------- |
+| PostHog loads via `/ingest` rewrite            | Reverse proxies + ad blocker limits                              | `next.config.mjs`                                 |
+| Manual `$pageview` capture from the router     | Why SPA pageviews go missing (real bug hit during this build)    | `app/PostHogPageView.tsx`                         |
+| Anonymous play, then `identify()` after Q5     | The identity/persons model                                       | `components/IdentifyGate.tsx`                     |
+| Live panel showing distinct_id, session, flags | Making SDK state visible                                         | `components/DebugPanel.tsx`                       |
+| Hint button gated by `hint-button-enabled`     | Feature flags                                                    | `components/QuizScreen.tsx`                       |
+| Hint style A/B (`hint-style-test`)             | Experiments + exposure                                           | `components/QuizScreen.tsx`                       |
+| Server-side grading + `question_graded` event  | posthog-node, unblockable capture, local evaluation billing math | `app/api/grade/route.ts`, `lib/posthog-server.ts` |
+| Replay on, email field masked                  | Session replay + privacy                                         | `app/providers.tsx`, `IdentifyGate.tsx`           |
+| AI wrong-answer explanations                   | LLM analytics ($ai_generation)                                   | `app/api/explain/route.ts`                        |
+| Query pack for your own data                   | HogQL                                                            | `HOGQL_QUERIES.md`                                |
 
 ## 🚀 Setup
 
@@ -51,7 +51,7 @@ Built as a learning project. The code is deliberately over-commented: read it li
    - Feature flag `hint-button-enabled`, boolean, rolled out to 100%.
    - Feature flag `strict-grading-enabled`, boolean, rolled out to 0% (you'll flip it later as an exercise).
    - Experiment `hint-style-test` with control/test variants (50/50), primary metric: count of `quiz_completed`. Launch it.
-   (If Claude set these up for you via MCP, they already exist; check Feature flags and Experiments in the app.)
+     (If Claude set these up for you via MCP, they already exist; check Feature flags and Experiments in the app.)
 4. **Replay.** Settings > Session replay > enable "Record user sessions", sampling 100%.
 5. **Run it.**
 
@@ -86,11 +86,3 @@ npm run dev
 - Run `posthog.reset()` in the console, play again, and explain the new person that appears (this is what logout should do).
 - Break the proxy on purpose: change `api_host` to `'/wrong'` and narrate the failure you see in the Network tab. Being able to recognize this failure mode from a user's description is community-answer superpower #1.
 - Set `debug: true` in `app/providers.tsx` and read the console narration for one full quiz.
-
-## 🐛 Known quirk (observed during the build)
-
-Through the Next **dev** server's rewrite proxy, PostHog's static assets occasionally fail with a 400 or 503 (`surveys.js` especially, `posthog-recorder.js` sometimes) and succeed on the next reload. It's dev-proxy flakiness, not a config problem: the same requests succeed via curl and in production builds. If the debug panel shows replay stuck on `lazy_loading`, reload once. Diagnosing exactly this kind of thing IS the replay-debug lesson, so enjoy it when it happens.
-
-## 📤 Sharing this
-
-If you publish this repo, everything here is safe except `.env.local` (gitignored). The `phc_` project key would be fine to expose, but the personal API key and Anthropic key never leave the server side or the env file.
