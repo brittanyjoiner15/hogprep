@@ -1,0 +1,111 @@
+/* Deliberately boring CSS. The PostHog instrumentation is the point of
+   this project; the UI just needs to be usable. */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #f5f2ee;
+  color: #1d1f27;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 2rem 1rem 8rem;
+}
+
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.2rem; }
+
+button {
+  font: inherit;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  border: 2px solid #1d1f27;
+  background: #fff;
+  cursor: pointer;
+}
+button:hover { background: #f9bd2b; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+button.primary { background: #1d4aff; color: #fff; border-color: #1d4aff; }
+button.primary:hover { background: #f54e00; border-color: #f54e00; }
+
+.option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 0.5rem 0;
+}
+.option.correct { background: #c9f7d0; border-color: #0f9d3b; }
+.option.wrong { background: #ffd6d6; border-color: #c40000; }
+
+.card {
+  background: #fff;
+  border: 2px solid #1d1f27;
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin: 1rem 0;
+}
+
+.hint-inline {
+  background: #fff8e1;
+  border: 2px dashed #f9bd2b;
+  border-radius: 8px;
+  padding: 0.75rem;
+  margin: 0.75rem 0;
+}
+
+.hint-modal-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 50;
+}
+.hint-modal {
+  background: #fff;
+  border-radius: 12px;
+  padding: 1.5rem;
+  max-width: 420px;
+  margin: 1rem;
+}
+
+.explanation {
+  background: #eef3ff;
+  border: 2px solid #1d4aff;
+  border-radius: 8px;
+  padding: 0.75rem;
+  margin: 0.75rem 0;
+  white-space: pre-wrap;
+}
+
+.debug-panel {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: #1d1f27;
+  color: #d0d3dd;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  padding: 0.5rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  z-index: 100;
+}
+.debug-panel b { color: #f9bd2b; font-weight: 600; }
+.debug-panel .ok { color: #7ee787; }
+.debug-panel .warn { color: #ff9e64; }
+
+.progress { color: #666; font-size: 0.9rem; }
+
+input[type='text'], input[type='email'] {
+  font: inherit;
+  width: 100%;
+  padding: 0.6rem;
+  border: 2px solid #1d1f27;
+  border-radius: 8px;
+  margin: 0.25rem 0 0.75rem;
+}

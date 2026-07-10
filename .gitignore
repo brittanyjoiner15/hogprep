@@ -1,0 +1,10 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+.DS_Store
+
+# Never commit real keys. .env.local.example (committed) documents what
+# goes here; .env.local (ignored) holds the real values.
+.env.local
+.env*.local

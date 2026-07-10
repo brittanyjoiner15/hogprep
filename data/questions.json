@@ -1,0 +1,142 @@
+[
+  {
+    "id": "identity-merge",
+    "category": "Identity",
+    "question": "You call posthog.identify('user-42') after a visitor browsed anonymously for 10 minutes. What happens to the events they sent BEFORE identify()?",
+    "options": [
+      "They are deleted, since anonymous data can't be linked to a person",
+      "Their distinct_id values are rewritten to 'user-42' in the database",
+      "They stay unchanged, but PostHog links the anonymous ID and 'user-42' to the same person going forward",
+      "They are duplicated: one anonymous copy and one identified copy"
+    ],
+    "correctIndex": 2,
+    "explanation": "identify() links the anonymous distinct_id and the new ID to one person, so person-level queries unify them. But the raw events are immutable: the old events keep their original distinct_id. This is why counting distinct_id alone double-counts people who identified mid-session.",
+    "docsUrl": "https://posthog.com/docs/product-analytics/identify"
+  },
+  {
+    "id": "identity-anon-profiles",
+    "category": "Identity",
+    "question": "With person_profiles: 'identified_only' (the modern default), what's true about a visitor who never gets identified?",
+    "options": [
+      "Their events have no person profile, so person_id is empty on those events",
+      "PostHog creates a person profile automatically after 5 events",
+      "Their events are not billable",
+      "They are automatically merged with any later visitor from the same IP"
+    ],
+    "correctIndex": 0,
+    "explanation": "Under identified_only, anonymous visitors don't get person profiles (cheaper, more private). Their events exist with a distinct_id but no person_id. That's why 'unique users' over mixed traffic uses coalesce(person_id, distinct_id): person_id when it exists, distinct_id as the anonymous fallback.",
+    "docsUrl": "https://posthog.com/docs/data/persons"
+  },
+  {
+    "id": "proxy-ublock",
+    "category": "Reverse proxy",
+    "question": "You proxy PostHog through your own domain at /ingest, but uBlock Origin STILL blocks your event requests. Why?",
+    "options": [
+      "The proxy leaks the posthog.com domain in a request header",
+      "Ad blockers also match URL path patterns like /e/ regardless of domain",
+      "uBlock blocks all POST requests from unknown scripts",
+      "Your SSL certificate doesn't cover the /ingest path"
+    ],
+    "correctIndex": 1,
+    "explanation": "Blocklists match path patterns, not just domains. PostHog's capture paths (/e/, /i/v0/e/) are on the lists, so they get blocked on ANY domain. The endpoint paths are hardcoded in posthog-js (a real open feature request asks to make them configurable). The reliable fallback for critical events is server-side capture.",
+    "docsUrl": "https://posthog.com/docs/advanced/proxy"
+  },
+  {
+    "id": "replay-recorder",
+    "category": "Session replay",
+    "question": "Events flow fine, but recorder.js is NEVER fetched and posthog.sessionRecording is undefined in production. Where is the problem most likely?",
+    "options": [
+      "Your code: disable_session_recording defaults to true",
+      "The project's server-side replay settings (recording off, 0% sampling, domain not authorized, or a gating flag)",
+      "A missing npm package: session replay needs @posthog/replay installed separately",
+      "The browser: replay only works in Chrome"
+    ],
+    "correctIndex": 1,
+    "explanation": "recorder.js is lazy-loaded only when PostHog's remote config tells the SDK to record. If it's never even requested, the server-side config said no: recording disabled, sampling at 0%, authorized-domains mismatch, or an 'enable via feature flag' gate. First diagnostic: check window.posthog.sessionRecording.status in the console.",
+    "docsUrl": "https://posthog.com/docs/session-replay/troubleshooting"
+  },
+  {
+    "id": "flags-billing-math",
+    "category": "Feature flags",
+    "question": "One backend instance uses posthog-node local evaluation with the default 30-second polling. Roughly how many billable flag requests does it generate per day, even with zero traffic?",
+    "options": [
+      "None: local evaluation is free",
+      "About 2,880 (one per poll)",
+      "About 28,800 (each definition poll bills as 10 requests)",
+      "About 864,000"
+    ],
+    "correctIndex": 2,
+    "explanation": "Each poll for flag DEFINITIONS bills as 10 flag requests. 30s interval = 2 polls/min = 2,880 polls/day = 28,800 billable requests per instance per day (864k/month). Every extra instance, container, or SDK re-init multiplies it. This math explains most 'my flag bill is 1,000x what I expected' threads. The flag EVALUATIONS themselves are then free and instant, which is the tradeoff.",
+    "docsUrl": "https://posthog.com/docs/feature-flags/local-evaluation"
+  },
+  {
+    "id": "flags-called-event",
+    "category": "Feature flags",
+    "question": "What is the $feature_flag_called event actually for?",
+    "options": [
+      "It's the billable unit for feature flag pricing",
+      "It's an analytics event recording that a flag was checked, and it powers experiment exposure",
+      "It fires only when a flag's value changes in the PostHog UI",
+      "It's deprecated and can be ignored"
+    ],
+    "correctIndex": 1,
+    "explanation": "$feature_flag_called is an analytics event sent when your code checks a flag. It is NOT the billing meter (billing counts /flags API requests and definition polls). Its real job: experiments use it to know who was EXPOSED to which variant. If it doesn't fire correctly, your experiment shows 0 exposures even though the flag works.",
+    "docsUrl": "https://posthog.com/docs/experiments/exposures"
+  },
+  {
+    "id": "experiment-exposure",
+    "category": "Experiments",
+    "question": "In a PostHog experiment, a user counts as 'exposed' when...",
+    "options": [
+      "the feature flag is evaluated for them and the exposure event ($feature_flag_called) is captured",
+      "they are in the flag's rollout percentage, whether or not the flag was ever checked",
+      "they complete the experiment's primary metric",
+      "they visit any page while the experiment is running"
+    ],
+    "correctIndex": 0,
+    "explanation": "Exposure = the flag was actually evaluated for the user AND the exposure event was captured with the flag key and variant. Common 0-exposure causes: the SDK checks the flag but exposure events are disabled or filtered, custom exposure criteria don't match, or the evaluation happens server-side without sending $feature_flag_called.",
+    "docsUrl": "https://posthog.com/docs/experiments/exposures"
+  },
+  {
+    "id": "replay-masking",
+    "category": "Session replay",
+    "question": "You want session replay ON but need one specific input (an email field) never to appear in recordings. The standard approach is...",
+    "options": [
+      "Add the CSS class ph-no-capture to that element",
+      "Wrap the element in <PostHogMask>",
+      "Call posthog.maskElement(ref) after mount",
+      "You can't: masking is all-or-nothing per project"
+    ],
+    "correctIndex": 0,
+    "explanation": "Elements with the ph-no-capture class are excluded from recordings entirely. There's also maskAllInputs (default true) and maskTextSelector for broader policies. HogPrep sets maskAllInputs: false so you can watch yourself take the quiz, but puts ph-no-capture on the email field. Go check IdentifyGate.tsx, then find the black box in your own replay.",
+    "docsUrl": "https://posthog.com/docs/session-replay/privacy"
+  },
+  {
+    "id": "hogql-unique-users",
+    "category": "HogQL",
+    "question": "Which HogQL expression counts unique users correctly when traffic is a mix of anonymous and identified events?",
+    "options": [
+      "count(DISTINCT distinct_id)",
+      "count(DISTINCT person_id)",
+      "count(DISTINCT coalesce(toString(person_id), distinct_id))",
+      "count(*) / avg(events_per_user)"
+    ],
+    "correctIndex": 2,
+    "explanation": "person_id only exists on events tied to a person profile; anonymous events need the distinct_id fallback. distinct_id alone double-counts anyone who identified mid-journey (their old and new IDs both count). person_id alone drops anonymous visitors entirely. The coalesce pattern is the accepted community answer, literally: it comes from a real resolved forum thread.",
+    "docsUrl": "https://posthog.com/docs/hogql"
+  },
+  {
+    "id": "ai-cost-matching",
+    "category": "AI observability",
+    "question": "PostHog's LLM analytics shows a different per-token cost for your Claude calls than Anthropic's own pricing page. The most likely reason?",
+    "options": [
+      "PostHog adds a margin to LLM costs",
+      "PostHog matches $ai_provider + $ai_model against OpenRouter's pricing first, which can differ from the provider's direct pricing",
+      "Token counts from the Anthropic SDK are estimates",
+      "Cache tokens are always billed at the full input rate"
+    ],
+    "correctIndex": 1,
+    "explanation": "PostHog's cost calculation looks the model up in OpenRouter's pricing database first, falling back to a manually maintained list. If OpenRouter's price for your model differs from what you actually pay the provider, your dashboard drifts. Fix: send explicit overrides ($ai_input_token_price, $ai_output_token_price, $ai_cache_read_token_price, $ai_cache_write_token_price) on your events. Real forum thread from July 2026.",
+    "docsUrl": "https://posthog.com/docs/ai-observability/calculating-costs"
+  }
+]
