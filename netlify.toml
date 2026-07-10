@@ -1,0 +1,10 @@
+# Netlify config for HogPrep (Next.js app with API routes + rewrites).
+# Without the Next.js runtime plugin, Netlify treats the build output as a
+# plain static site and you get "Page not found" on every route.
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
