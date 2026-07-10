@@ -1,10 +1,31 @@
-# HogPrep 🦔
+<div align="center">
+
+# 🦔 HogPrep
+
+### Learn PostHog by getting analyzed by PostHog
+
+[![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js&logoColor=white)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![PostHog](https://img.shields.io/badge/PostHog-instrumented-F54E00?logo=posthog&logoColor=white)](https://posthog.com)
+[![Claude](https://img.shields.io/badge/AI%20explanations-Claude-D97757?logo=anthropic&logoColor=white)](https://www.anthropic.com)
+[![Hedgehog Approved](https://img.shields.io/badge/hedgehog-approved-brightgreen)](https://posthog.com)
+
+```
+        .;;,
+       ;;;;;;,    🦔  "every answer you submit
+      ;;;;;;;;;,       becomes an event, friend"
+     ;;;;;(o);;;;
+      ;;;;;;;;;__)
+       ''''''''
+```
+
+</div>
 
 A quiz app that teaches you PostHog **by being instrumented with PostHog**. You answer questions about the concepts the PostHog community actually asks about (identity, reverse proxies, feature flags, session replay, experiments, HogQL, LLM analytics), while the app demonstrates every one of those concepts on you, live.
 
 Built as a learning project. The code is deliberately over-commented: read it like a tutorial. Start with `WALKTHROUGH.md` for the guided tour.
 
-## What's instrumented
+## 🔬 What's instrumented
 
 | Mechanic | Concept it teaches | Where |
 |---|---|---|
@@ -19,7 +40,7 @@ Built as a learning project. The code is deliberately over-commented: read it li
 | AI wrong-answer explanations | LLM analytics ($ai_generation) | `app/api/explain/route.ts` |
 | Query pack for your own data | HogQL | `HOGQL_QUERIES.md` |
 
-## Setup
+## 🚀 Setup
 
 1. **PostHog project.** Use a dedicated project so quiz data doesn't pollute anything real. In PostHog: project switcher (top left) > New project > name it `HogPrep`.
 2. **Keys.** Copy `.env.local.example` to `.env.local` and fill in:
@@ -40,7 +61,7 @@ npm run dev
 # open http://localhost:3000
 ```
 
-## Your first session (the 45-minute script)
+## 🎮 Your first session (the 45-minute script)
 
 **Round 1: anonymous.** Open a normal window. Note the debug panel's random UUID distinct_id. Answer the first 5 questions but close the tab at the identify screen. You are now a drop-off in the funnel and an anonymous-forever person in PostHog.
 
@@ -57,7 +78,7 @@ npm run dev
 5. **LLM analytics**: your wrong answers, with token counts, latency, cost, and the full prompt. (~5 min)
 6. **SQL**: run queries 1, 6, 7, and 8 from `HOGQL_QUERIES.md`. Query 8 is wrong on purpose; make sure you can say why. (~15 min)
 
-## Exercises once that's done
+## 💪 Exercises once that's done
 
 - Flip `strict-grading-enabled` ON in PostHog and answer a question wrong: the server stops returning explanations, no deploy. Flip it back.
 - Turn `hint-button-enabled` OFF and watch the hint button vanish on the next flag refresh.
@@ -66,10 +87,10 @@ npm run dev
 - Break the proxy on purpose: change `api_host` to `'/wrong'` and narrate the failure you see in the Network tab. Being able to recognize this failure mode from a user's description is community-answer superpower #1.
 - Set `debug: true` in `app/providers.tsx` and read the console narration for one full quiz.
 
-## Known quirk (observed during the build)
+## 🐛 Known quirk (observed during the build)
 
 Through the Next **dev** server's rewrite proxy, PostHog's static assets occasionally fail with a 400 or 503 (`surveys.js` especially, `posthog-recorder.js` sometimes) and succeed on the next reload. It's dev-proxy flakiness, not a config problem: the same requests succeed via curl and in production builds. If the debug panel shows replay stuck on `lazy_loading`, reload once. Diagnosing exactly this kind of thing IS the replay-debug lesson, so enjoy it when it happens.
 
-## Sharing this
+## 📤 Sharing this
 
 If you publish this repo, everything here is safe except `.env.local` (gitignored). The `phc_` project key would be fine to expose, but the personal API key and Anthropic key never leave the server side or the env file.
