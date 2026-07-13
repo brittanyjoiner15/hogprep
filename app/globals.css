@@ -101,6 +101,52 @@ button.primary:hover { background: #f54e00; border-color: #f54e00; }
 
 .progress { color: #666; font-size: 0.9rem; }
 
+/* Missions */
+.mission { padding: 0; overflow: hidden; }
+.mission-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  text-align: left;
+  border: none;
+  border-radius: 0;
+  background: #fff;
+  padding: 0.9rem 1.25rem;
+}
+.mission-header:hover { background: #fff8e1; }
+.mission-body { padding: 0 1.25rem 1rem; }
+.mission-lesson {
+  background: #fff8e1;
+  border: 2px dashed #f9bd2b;
+  border-radius: 8px;
+  padding: 0.75rem;
+}
+.mission-steps { padding-left: 0; list-style: none; margin: 0.75rem 0; }
+.mission-steps li { margin: 0.4rem 0; }
+.mission-step {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  cursor: pointer;
+}
+.mission-step input[type='checkbox'] {
+  margin-top: 0.3rem;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  accent-color: #1d4aff;
+  cursor: pointer;
+}
+.mission-step.done span { color: #666; text-decoration: line-through; }
+.mission-done-note {
+  background: #c9f7d0;
+  border: 2px solid #0f9d3b;
+  border-radius: 8px;
+  padding: 0.75rem;
+}
+
 input[type='text'], input[type='email'] {
   font: inherit;
   width: 100%;

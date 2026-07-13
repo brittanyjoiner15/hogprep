@@ -1,6 +1,12 @@
 'use client'
 
-export function StartScreen({ onStart }: { onStart: () => void }) {
+export function StartScreen({
+  onStart,
+  onMissions,
+}: {
+  onStart: () => void
+  onMissions: () => void
+}) {
   return (
     <div className="card">
       <h1>HogPrep 🦔</h1>
@@ -19,7 +25,12 @@ export function StartScreen({ onStart }: { onStart: () => void }) {
       </p>
       <button className="primary" onClick={onStart}>
         Start the quiz
-      </button>
+      </button>{' '}
+      <button onClick={onMissions}>Missions 🎯</button>
+      <p className="progress">
+        Missions are guided exercises (dashboards, cohorts, surveys, webhooks…)
+        best done AFTER a round or two of the quiz has generated data.
+      </p>
     </div>
   )
 }

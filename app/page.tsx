@@ -19,12 +19,13 @@ import { usePostHog } from 'posthog-js/react'
 import { useRef, useState } from 'react'
 import { DebugPanel } from '@/components/DebugPanel'
 import { IdentifyGate } from '@/components/IdentifyGate'
+import { MissionsScreen } from '@/components/MissionsScreen'
 import { QuizScreen } from '@/components/QuizScreen'
 import { ResultsScreen } from '@/components/ResultsScreen'
 import { StartScreen } from '@/components/StartScreen'
 import { IDENTIFY_AFTER, QUESTIONS } from '@/lib/questions'
 
-type Phase = 'start' | 'quiz' | 'identify' | 'done'
+type Phase = 'start' | 'quiz' | 'identify' | 'done' | 'missions'
 
 export default function Home() {
   const posthog = usePostHog()
@@ -33,6 +34,9 @@ export default function Home() {
   const [score, setScore] = useState(0)
   const [name, setName] = useState<string | null>(null)
   const quizStartedAt = useRef<number>(0)
+  // Missions can be entered from the start screen or the results screen;
+  // remember which one so Back returns you there.
+  const missionsReturnTo = useRef<Phase>('start')
 
   function handleStart() {
     quizStartedAt.current = Date.now()
@@ -84,6 +88,11 @@ export default function Home() {
     setPhase('quiz')
   }
 
+  function handleOpenMissions(from: Phase) {
+    missionsReturnTo.current = from
+    setPhase('missions')
+  }
+
   function handleRestart() {
     /**
      * NOT calling posthog.reset() here, deliberately: replaying as the
@@ -101,7 +110,12 @@ export default function Home() {
 
   return (
     <main>
-      {phase === 'start' && <StartScreen onStart={handleStart} />}
+      {phase === 'start' && (
+        <StartScreen
+          onStart={handleStart}
+          onMissions={() => handleOpenMissions('start')}
+        />
+      )}
       {phase === 'quiz' && (
         <QuizScreen
           // key forces a remount per question, resetting per-question
@@ -115,7 +129,15 @@ export default function Home() {
       )}
       {phase === 'identify' && <IdentifyGate onDone={handleIdentified} />}
       {phase === 'done' && (
-        <ResultsScreen score={score} name={name} onRestart={handleRestart} />
+        <ResultsScreen
+          score={score}
+          name={name}
+          onRestart={handleRestart}
+          onMissions={() => handleOpenMissions('done')}
+        />
+      )}
+      {phase === 'missions' && (
+        <MissionsScreen onBack={() => setPhase(missionsReturnTo.current)} />
       )}
       <DebugPanel identified={name !== null} />
     </main>

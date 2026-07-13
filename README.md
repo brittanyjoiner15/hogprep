@@ -78,6 +78,10 @@ npm run dev
 5. **LLM analytics**: your wrong answers, with token counts, latency, cost, and the full prompt. (~5 min)
 6. **SQL**: run queries 1, 6, 7, and 8 from `HOGQL_QUERIES.md`. Query 8 is wrong on purpose; make sure you can say why. (~15 min)
 
+## 🎯 Missions
+
+The app has a **Missions** screen (button on the start and results screens): 13 guided exercises with step-by-step checklists, covering dashboards, actions, cohorts, correlation, alerts, annotations, the toolbar, web analytics, surveys, group analytics, error tracking, webhook destinations, and identity. Progress saves in your browser, and (of course) every checkbox fires a `mission_step_completed` event, so the missions generate their own funnel to analyze. Content lives in `data/missions.json`.
+
 ## 💪 Exercises once that's done
 
 - Flip `strict-grading-enabled` ON in PostHog and answer a question wrong: the server stops returning explanations, no deploy. Flip it back.

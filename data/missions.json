@@ -1,0 +1,189 @@
+[
+  {
+    "id": "dashboard-builder",
+    "arena": "posthog",
+    "title": "Build the quiz dashboard",
+    "lesson": "Insights are saved queries; dashboards are how you stop re-running them by hand. Subscriptions are how a dashboard finds YOU.",
+    "steps": [
+      "In PostHog, go to Dashboards > New dashboard. Name it HogPrep.",
+      "Add a Funnel insight: quiz_started -> quiz_completed. Note the conversion rate. Every tab you closed mid-quiz is sitting in the drop-off.",
+      "Add a Trends insight: question_answered, with a breakdown by the `correct` event property. Two lines: right and wrong answers over time.",
+      "Add a Retention insight: users who did quiz_started, returning to do quiz_started again. With one player (you), the lesson is reading the grid, not the numbers.",
+      "Add a SQL insight: paste query #3 from HOGQL_QUERIES.md (hardest questions). SQL results can live on dashboards next to UI insights.",
+      "Open the dashboard's ... menu > Subscribe, and email it to yourself weekly. You now have a report that builds itself."
+    ],
+    "docsUrl": "https://posthog.com/docs/product-analytics/dashboards"
+  },
+  {
+    "id": "action-hero",
+    "arena": "posthog",
+    "title": "Create an Action, then edit history",
+    "lesson": "Actions are saved, RETROACTIVE definitions layered on top of events. Redefining an action re-reads all past events; renaming an event orphans them.",
+    "steps": [
+      "Go to Data management > Actions > New action > From event or pageview.",
+      "Match the event question_answered and add a property filter: hint_used = false. Name it 'Unassisted answer' and save.",
+      "Build a funnel using it: quiz_started -> Unassisted answer -> quiz_completed.",
+      "Now edit the action: flip the filter to hint_used = true. Reload the funnel and watch it recalculate over the SAME historical events. That retroactivity is the entire point of actions.",
+      "Flip the filter back to hint_used = false so the action name still tells the truth."
+    ],
+    "docsUrl": "https://posthog.com/docs/data/actions"
+  },
+  {
+    "id": "cohort-diverge",
+    "arena": "posthog",
+    "title": "Watch static and dynamic cohorts diverge",
+    "lesson": "Dynamic cohorts recalculate on every read. Static cohorts are a snapshot frozen at creation. Knowing which one you're querying prevents very confusing charts.",
+    "steps": [
+      "Go to People > Cohorts > New cohort. Criteria: completed quiz_completed in the last 7 days. Name it 'Completers (dynamic)'. Save.",
+      "Open it and use 'Duplicate as static cohort'. You now have a frozen copy with identical members.",
+      "Note both member counts. They should match right now.",
+      "Become a new completer: open an incognito window (new anonymous person) and play the quiz to the end.",
+      "Recheck both cohorts. Dynamic grew, static didn't. Every 'why does this cohort not update' question ever asked is answered by this one comparison."
+    ],
+    "docsUrl": "https://posthog.com/docs/data/cohorts"
+  },
+  {
+    "id": "correlation-noise",
+    "arena": "posthog",
+    "title": "Read correlation analysis, then distrust it",
+    "lesson": "PostHog will happily compute correlations on five data points. Recognizing statistically meaningless output is a skill the tool can't do for you.",
+    "steps": [
+      "Open your quiz_started -> quiz_completed funnel insight.",
+      "Scroll below the funnel chart to the correlation analysis section.",
+      "Look at which events and properties 'correlate' with completing vs dropping off.",
+      "Say out loud (yes really) why these results are meaningless at your sample size.",
+      "Bonus: decide what sample size would make you believe a claim like 'hint users complete 20% less often'. There's no exact answer; having a threshold at all is the win."
+    ],
+    "docsUrl": "https://posthog.com/docs/product-analytics/correlation"
+  },
+  {
+    "id": "alert-goes-quiet",
+    "arena": "posthog",
+    "title": "Set an alert, then trigger it with silence",
+    "lesson": "Alerts turn insights into monitoring. Product metrics deserve pagers too, and 'the metric went to zero' is the outage nobody notices for a week.",
+    "steps": [
+      "Create and save a Trends insight: quiz_completed, counted daily.",
+      "On the saved insight, open the Alerts option and create a new alert.",
+      "Condition: alert when the daily value is less than 1.",
+      "Now do nothing. Don't play the quiz for a day. Discipline.",
+      "Confirm the alert email arrives. You just monitored a product metric the way ops monitors servers."
+    ],
+    "docsUrl": "https://posthog.com/docs/alerts"
+  },
+  {
+    "id": "annotate-history",
+    "arena": "posthog",
+    "title": "Annotate the timeline before you forget",
+    "lesson": "Annotations are the habit that saves future-you during 'why did the metric change on the 14th' archaeology. Flag flips are exactly what they're for.",
+    "steps": [
+      "Flip the strict-grading-enabled feature flag ON in PostHog.",
+      "Answer a question wrong in the quiz: no AI explanation comes back. Behavior change, zero deploys.",
+      "Create an annotation (Data management > Annotations, or right on any insight graph): today's date, 'flipped strict-grading ON'.",
+      "Flip the flag back OFF and add a second annotation.",
+      "Open any time-series insight and find your annotation markers sitting on the graph. That's the payoff."
+    ],
+    "docsUrl": "https://posthog.com/docs/data/annotations"
+  },
+  {
+    "id": "toolbar-inspector",
+    "arena": "posthog",
+    "title": "Drive the Toolbar on localhost",
+    "lesson": "The toolbar overlays PostHog on your live site: inspect autocapture selectors, build actions visually, and see click heatmaps in place.",
+    "steps": [
+      "In PostHog, go to the Toolbar page and add http://localhost:3000 to authorized URLs.",
+      "Launch the toolbar onto the quiz from that page.",
+      "Turn on inspect mode and click the hint button. Read the autocapture selector PostHog generated for it, and notice how fragile it looks.",
+      "Create an action from that element visually. Name it 'Hint clicked (toolbar)'.",
+      "Switch to the heatmap view and see your own clicks overlaid on the quiz."
+    ],
+    "docsUrl": "https://posthog.com/docs/toolbar"
+  },
+  {
+    "id": "web-analytics-lens",
+    "arena": "posthog",
+    "title": "Same events, different lens: Web analytics",
+    "lesson": "Web analytics is a pre-built, opinionated view over the SAME $pageview events product analytics uses. One dataset, two lenses.",
+    "steps": [
+      "Open the Web analytics tab in PostHog.",
+      "Find pageviews, session duration, and bounce rate for the quiz.",
+      "Open Activity and confirm these are built from the exact $pageview events you can see individually there.",
+      "Explain why bounce rate is a weird metric for a single-page quiz app (hint: the router captures $pageview manually, and there's only one page).",
+      "Check the channel/referrer breakdown. On localhost it's all 'Direct'. Say why, and what it would take for UTM attribution to appear."
+    ],
+    "docsUrl": "https://posthog.com/docs/web-analytics"
+  },
+  {
+    "id": "survey-says",
+    "arena": "code",
+    "title": "Ship a survey with zero UI code",
+    "lesson": "Surveys piggyback on posthog-js: PostHog renders the popover itself. The 'code' part of this mission is realizing there isn't one.",
+    "steps": [
+      "In PostHog, go to Surveys > New survey. Pick a Rating template. Question: 'How hard was this quiz?'",
+      "Set the presentation to Popover.",
+      "In display conditions, keep it simple: all pages, all users. (Note the fancier options for later: URL, person properties, feature flags.)",
+      "Launch the survey, then reload the quiz and play until the popover appears.",
+      "Answer it, then find the 'survey sent' event in Activity with your rating as a property.",
+      "Confirm the punchline: git status in this repo shows nothing changed. The SDK you already installed rendered the whole thing."
+    ],
+    "docsUrl": "https://posthog.com/docs/surveys"
+  },
+  {
+    "id": "group-therapy",
+    "arena": "code",
+    "title": "Group analytics in miniature",
+    "lesson": "Groups let you count companies/teams instead of people. This is the entire B2B analytics model: 'how many ACCOUNTS did X' instead of 'how many users'.",
+    "steps": [
+      "In code: when the quiz starts, randomly assign 'red-team' or 'blue-team' and call posthog.group('team', teamName). One line in handleStart is enough.",
+      "Play a full round. Then run posthog.reset() in the console and play again, hoping for the other team (or hardcode it for the second run, no judgment).",
+      "In PostHog, check that the 'team' group type appeared (People > Groups, after enabling group analytics).",
+      "Build a Trends insight on quiz_completed and change the counting from 'unique users' to 'unique groups (team)'.",
+      "Notice the number is now teams, not people. Two players on red-team would count as ONE. That's the feature, not a bug."
+    ],
+    "docsUrl": "https://posthog.com/docs/product-analytics/group-analytics"
+  },
+  {
+    "id": "error-tracking-bait",
+    "arena": "code",
+    "title": "Catch a deliberate error",
+    "lesson": "Error tracking captures $exception events, groups them into issues, and links each one to the session replay of the moment it happened.",
+    "steps": [
+      "Enable Error tracking in PostHog (and exception autocapture in the project settings if prompted).",
+      "In code: add a temporary 'break something' button somewhere (the results screen is a good spot) that throws new Error('hogprep test error').",
+      "Click it. Congratulations, you shipped a bug on purpose.",
+      "Find the $exception in the Error tracking tab, grouped as an issue with a stack trace.",
+      "From the issue, jump to the session replay and watch yourself click the button that broke it. This error-to-replay link is the workflow.",
+      "Delete the button. Leave no bait behind."
+    ],
+    "docsUrl": "https://posthog.com/docs/error-tracking"
+  },
+  {
+    "id": "webhook-drop",
+    "arena": "code",
+    "title": "Pipe quiz_completed to a webhook",
+    "lesson": "Data pipelines push events OUT of PostHog in real time. A webhook.site URL is the cheapest possible way to watch it happen.",
+    "steps": [
+      "Open webhook.site and copy your unique URL.",
+      "In PostHog: Data pipelines > Destinations > New destination > HTTP Webhook. Paste the URL.",
+      "Add a filter so ONLY quiz_completed events are sent.",
+      "Play the quiz to completion and watch the raw JSON payload land on webhook.site within seconds.",
+      "Tighten the filter: only send when the score property is 8 or higher. Complete a run with a low score and verify nothing arrives.",
+      "Read the payload you received and find distinct_id, properties, and timestamp: this shape is what every downstream integration consumes."
+    ],
+    "docsUrl": "https://posthog.com/docs/cdp/destinations"
+  },
+  {
+    "id": "identity-lab",
+    "arena": "code",
+    "title": "The identity lab: reset, then explain alias",
+    "lesson": "reset() is what logout should call. alias() is the tool almost nobody needs. Being able to say WHY is worth more than knowing either API.",
+    "steps": [
+      "Run posthog.reset() in the browser console and watch the debug panel's distinct_id change to a fresh UUID. You are now a stranger.",
+      "Play the quiz and identify with a NEW name at the checkpoint.",
+      "In PostHog People, confirm a brand-new person exists with the new name, completely separate from your earlier persons.",
+      "Read the alias() docs (linked below), specifically when alias is needed instead of identify.",
+      "Write one sentence, anywhere, on why THIS app never needs alias(). (Spoiler shape: identify() already merges the anonymous person into the identified one at the moment we know who you are.)",
+      "Bonus: reset() again, then identify with a name you already used. Watch the events land on the EXISTING person. That's the merge, on demand."
+    ],
+    "docsUrl": "https://posthog.com/docs/product-analytics/identify"
+  }
+]

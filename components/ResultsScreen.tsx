@@ -6,10 +6,12 @@ export function ResultsScreen({
   score,
   name,
   onRestart,
+  onMissions,
 }: {
   score: number
   name: string | null
   onRestart: () => void
+  onMissions: () => void
 }) {
   return (
     <div className="card">
@@ -49,7 +51,10 @@ export function ResultsScreen({
           of this.
         </li>
       </ol>
-      <button className="primary" onClick={onRestart}>
+      <button className="primary" onClick={onMissions}>
+        Start the missions 🎯
+      </button>{' '}
+      <button onClick={onRestart}>
         Play again (tip: try incognito to be a NEW anonymous person)
       </button>
     </div>
