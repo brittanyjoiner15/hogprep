@@ -93,6 +93,14 @@ export default function Home() {
     setPhase('missions')
   }
 
+  // Identify from the start screen (returning user shortcut): record the
+  // name so the identify gate is skipped if a quiz happens later, then go
+  // straight to missions.
+  function handleIdentifiedFromStart(enteredName: string) {
+    setName(enteredName)
+    handleOpenMissions('start')
+  }
+
   function handleRestart() {
     /**
      * NOT calling posthog.reset() here, deliberately: replaying as the
@@ -114,6 +122,7 @@ export default function Home() {
         <StartScreen
           onStart={handleStart}
           onMissions={() => handleOpenMissions('start')}
+          onIdentified={handleIdentifiedFromStart}
         />
       )}
       {phase === 'quiz' && (
