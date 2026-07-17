@@ -8,3 +8,22 @@
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
+
+# PostHog reverse proxy at the Netlify edge instead of the Next.js rewrites
+# in next.config.mjs. The Next runtime on Netlify corrupts the gzip-compressed
+# POST bodies posthog-js sends (PostHog returns 400 "invalid GZIP data"),
+# which silently kills every client-side event. Netlify redirects proxy the
+# binary body untouched. `force = true` makes these win over the Next handler.
+# The rewrites in next.config.mjs still cover local dev (`next dev`).
+
+[[redirects]]
+  from = "/ingest/static/*"
+  to = "https://us-assets.i.posthog.com/static/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/ingest/*"
+  to = "https://us.i.posthog.com/:splat"
+  status = 200
+  force = true
