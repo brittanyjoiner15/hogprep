@@ -22,10 +22,21 @@
  *     log access: it can contain user data)
  */
 import { NextRequest, NextResponse } from 'next/server'
+import { after } from 'next/server'
+import { SeverityNumber } from '@opentelemetry/api-logs'
+import { loggerProvider } from '@/instrumentation'
 import { getPostHogServer } from '@/lib/posthog-server'
 import { QUESTIONS } from '@/lib/questions'
 
+// See instrumentation.ts (Lesson 10) and app/api/grade/route.ts for the
+// full logging story; this route adds the ERROR-severity example.
+const logger = loggerProvider.getLogger('api/explain')
+
 export async function POST(req: NextRequest) {
+  after(async () => {
+    await loggerProvider.forceFlush()
+  })
+
   const { questionId, wrongAnswerIndex, distinctId } = await req.json()
 
   const question = QUESTIONS.find((q) => q.id === questionId)
@@ -104,6 +115,33 @@ Reference explanation: ${question.explanation}`,
     return NextResponse.json({ explanation: text })
   } catch (err) {
     console.error('[HogPrep] AI explanation failed:', err)
+    /**
+     * THE LOG THAT EARNS ITS KEEP: this catch block silently degrades to
+     * the static explanation — the user never sees an error, so without
+     * a log you'd have NO signal the AI path is broken (an expired
+     * Anthropic key could go unnoticed for weeks). ERROR severity + the
+     * error message as an attribute means you can alert on it from
+     * PostHog > Logs. console.error above still goes to the platform's
+     * own logs (Netlify); this record goes where your product data lives.
+     */
+    logger.emit({
+      // Structured map body -> renders as a JSON summary in the list
+      // view (see app/api/grade/route.ts for the body-vs-attributes
+      // breakdown).
+      body: {
+        message: 'AI explanation failed, served static fallback',
+        question_id: question.id,
+        error: err instanceof Error ? err.message : String(err),
+      },
+      severityNumber: SeverityNumber.ERROR,
+      severityText: 'ERROR',
+      attributes: {
+        endpoint: '/api/explain',
+        question_id: question.id,
+        error_message: err instanceof Error ? err.message : String(err),
+        posthogDistinctId: distinctId || 'anonymous-explainer',
+      },
+    })
     // The static explanation is always good enough to keep the quiz moving.
     return NextResponse.json({ explanation: question.explanation })
   }

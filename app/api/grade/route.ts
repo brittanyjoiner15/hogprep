@@ -16,14 +16,64 @@
  *      mandatory.)
  */
 import { NextRequest, NextResponse } from 'next/server'
+import { after } from 'next/server'
+import { SeverityNumber } from '@opentelemetry/api-logs'
+import { loggerProvider } from '@/instrumentation'
 import { getPostHogServer } from '@/lib/posthog-server'
 import { QUESTIONS } from '@/lib/questions'
 
+/**
+ * LESSON 10 (continued from instrumentation.ts): a named logger from the
+ * process-wide provider. The name shows up on every record, so use one
+ * logger per module/route and filtering gets easy.
+ */
+const logger = loggerProvider.getLogger('api/grade')
+
 export async function POST(req: NextRequest) {
+  /**
+   * FLUSH OR LOSE THEM: after() runs once the response has been sent but
+   * BEFORE the serverless function freezes. forceFlush() drains the
+   * batch processor so the records actually reach PostHog. See
+   * instrumentation.ts for why skipping this makes logs "randomly"
+   * disappear in production.
+   */
+  after(async () => {
+    await loggerProvider.forceFlush()
+  })
+
   const { questionId, answerIndex, distinctId } = await req.json()
 
   const question = QUESTIONS.find((q) => q.id === questionId)
   if (!question || typeof answerIndex !== 'number' || !distinctId) {
+    /**
+     * STRUCTURED, NOT STRINGLY: attributes are key-value pairs you can
+     * filter on in PostHog > Logs (severity:WARN, question_id:...).
+     * Compare with mashing everything into one string — which you can
+     * only ever grep, never facet.
+     */
+    logger.emit({
+      /**
+       * A STRUCTURED BODY: OTel log bodies aren't limited to strings —
+       * they can be a whole key-value map. PostHog renders a map body as
+       * JSON in the message column, GCP-logging style: you get a
+       * scannable summary of the request in the list view instead of a
+       * one-liner you have to expand. Keep a `message` key so there's
+       * still a human-readable headline inside it.
+       */
+      body: {
+        message: 'Grade request rejected: malformed payload',
+        endpoint: '/api/grade',
+        question_id: String(questionId ?? 'missing'),
+        has_distinct_id: Boolean(distinctId),
+      },
+      severityNumber: SeverityNumber.WARN,
+      severityText: 'WARN',
+      attributes: {
+        endpoint: '/api/grade',
+        question_id: String(questionId ?? 'missing'),
+        has_distinct_id: Boolean(distinctId),
+      },
+    })
     return NextResponse.json({ error: 'bad request' }, { status: 400 })
   }
 
@@ -65,6 +115,47 @@ export async function POST(req: NextRequest) {
       correct,
       strict_grading: strictGrading ?? false,
       graded_by: 'server',
+    },
+  })
+
+  /**
+   * LOGS AND EVENTS, SIDE BY SIDE: the capture() above feeds analytics
+   * (funnels, trends, person profiles). This log record feeds debugging
+   * ("what did the server actually do for this request?"). Including
+   * posthogDistinctId as an attribute is what lets PostHog link the
+   * log line to the same person — logs with a matching distinct id
+   * surface on the person profile's Logs tab next to their events.
+   * The key must be EXACTLY posthogDistinctId (camelCase): snake_case
+   * variants like posthog_distinct_id are not recognized unless you
+   * reconfigure the project's logs_distinct_id_attribute_key.
+   */
+  logger.emit({
+    /**
+     * BODY vs ATTRIBUTES — why both, when they hold the same data?
+     *   - body: what you SEE in the list view. A map body renders as a
+     *     JSON summary (like GCP's SUMMARY column), so the interesting
+     *     fields are visible without expanding each row.
+     *   - attributes: what you FILTER on. PostHog's attribute filters
+     *     and facets work on attributes, not on keys inside the body.
+     * Duplicating the fields buys you both. Cheap, and worth it.
+     */
+    body: {
+      message: `Question graded: ${question.id} (${correct ? 'correct' : 'wrong'})`,
+      question_id: question.id,
+      category: question.category,
+      correct,
+      strict_grading: strictGrading ?? false,
+      distinct_id: distinctId,
+    },
+    severityNumber: SeverityNumber.INFO,
+    severityText: 'INFO',
+    attributes: {
+      endpoint: '/api/grade',
+      question_id: question.id,
+      category: question.category,
+      correct,
+      strict_grading: strictGrading ?? false,
+      posthogDistinctId: distinctId,
     },
   })
 
